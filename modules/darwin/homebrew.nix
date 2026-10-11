@@ -1,9 +1,8 @@
-{ username, inputs, ... }: {
+{ username, ... }: {
   nix-homebrew = {
     enable = true;
     user = username;
     autoMigrate = true;
-    package = inputs.homebrew-brew;
   };
 
   homebrew = {
@@ -20,7 +19,6 @@
       "godot-mono"
       "dotnet-sdk" # Required by godot-mono
       "libreoffice"
-      "nikitabobko/tap/aerospace"
       "whatsapp"
       "krita"
       "notion"
@@ -31,17 +29,29 @@
       "vlc"
       "signal"
       "telegram"
-      "steam"
       "keyclu"
       "blender"
       "excalidrawz"
       "obs"
       "visual-studio-code"
       "karabiner-elements"
+      "inkscape"
+      "nextcloud"
+      "affinity"
+      "antigravity-cli"
+      "soundsource"
+      "codex"
+      "mactex-no-gui"
     ];
+
+    # Keep Homebrew's tap trust entry across activation cleanup.
+    extraConfig = ''
+      cask "nikitabobko/tap/aerospace", trusted: true
+    '';
 
     onActivation.cleanup = "zap";
     onActivation.autoUpdate = true;
-    onActivation.upgrade = true;
+    onActivation.upgrade =
+      false; # re-enable once aerospace fixes their 0.21.1-Beta cask (requires Ventura only)
   };
 }
