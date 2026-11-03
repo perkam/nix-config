@@ -6,4 +6,5 @@
     rebuild = "sudo darwin-rebuild switch --flake ${flakeDir}; source ~/.zshrc";
     add-cask = "vim '${flakeDir}/modules/darwin/homebrew.nix'";
   };
+  home.sessionPath = [ "/Library/TeX/texbin" ];
 }
