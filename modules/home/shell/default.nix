@@ -23,6 +23,7 @@
 
     initContent = ''
       export LANG="en_US.UTF-8"
+      export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 
       ask() {
         claude -c -p "$*" | glow

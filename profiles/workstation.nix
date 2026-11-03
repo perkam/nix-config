@@ -12,6 +12,8 @@
     nmap # provides ncat for Godot LSP connection
     uv
     just
+    age
+    sops
   ];
 
   # Extend home-manager config for workstations
