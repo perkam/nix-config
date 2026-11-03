@@ -14,6 +14,10 @@
     just
     age
     sops
+    file
+    yazi
+    ffmpeg
+    ffmpegthumbnailer
   ];
 
   # Extend home-manager config for workstations
