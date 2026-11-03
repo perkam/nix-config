@@ -42,6 +42,7 @@
       "soundsource"
       "codex"
       "mactex-no-gui"
+      "dbeaver-community"
     ];
 
     # Keep Homebrew's tap trust entry across activation cleanup.
