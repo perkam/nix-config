@@ -54,6 +54,13 @@ in {
           run = "plugin chmod";
           desc = "Chmod on selected files";
         }
+        {
+          on = "y";
+          run = [
+            ''shell -- if [ "$(uname)" = "Darwin" ]; then echo -n %s | pbcopy; else echo %s | xclip -i -selection clipboard -t text/uri-list; fi''
+            "yank"
+          ];
+        }
       ];
     };
   };
