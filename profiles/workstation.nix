@@ -22,7 +22,10 @@
 
   # Extend home-manager config for workstations
   home-manager.users.${username} = { pkgs, ... }: {
-    imports = [ ../modules/home/neovim ];
+    imports = [
+      ../modules/home/neovim
+      ../modules/home/starship.nix
+    ];
 
     # Workstation-specific packages
     home.packages = with pkgs; [ scrcpy ];
