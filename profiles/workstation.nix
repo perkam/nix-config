@@ -15,8 +15,6 @@
     age
     sops
     file
-    ffmpeg
-    ffmpegthumbnailer
   ];
 
   # Extend home-manager config for workstations

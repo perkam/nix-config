@@ -8,6 +8,8 @@
   homebrew = {
     enable = true;
 
+    brews = [ "ffmpeg" "ffmpegthumbnailer" ];
+
     casks = [
       "ghostty"
       "firefox"
