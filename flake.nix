@@ -22,6 +22,9 @@
     # Homebrew integration for macOS casks
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
+    # Claude Code - hourly-updated package (ahead of nixpkgs by weeks)
+    claude-code-nix.url = "github:sadjow/claude-code-nix";
+
     # Secrets management (for future use)
     agenix.url = "github:ryantm/agenix";
     agenix.inputs.nixpkgs.follows = "nixpkgs";

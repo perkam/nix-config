@@ -31,6 +31,9 @@
 { inputs }:
 
 [
+  # Claude Code from dedicated flake - updated hourly vs weeks for nixpkgs
+  inputs.claude-code-nix.overlays.default
+
   # Disable direnv tests - fish shell test fails on macOS sandbox
   (final: prev: {
     direnv = prev.direnv.overrideAttrs (old: {
