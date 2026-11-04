@@ -1,7 +1,7 @@
 # Workstation profile - development machines with full LSP, GUI tools, etc.
 # Extends base profile with dev packages and full neovim
 { pkgs, pkgs-unstable, username, ... }: {
-  imports = [ ./base.nix ];
+  imports = [ ./base.nix ../modules/shared/fonts.nix ];
 
   # Dev tools for workstations
   environment.systemPackages = with pkgs; [
