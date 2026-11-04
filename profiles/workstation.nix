@@ -15,7 +15,6 @@
     age
     sops
     file
-    yazi
     ffmpeg
     ffmpegthumbnailer
   ];
@@ -25,6 +24,7 @@
     imports = [
       ../modules/home/neovim
       ../modules/home/starship.nix
+      ../modules/home/yazi.nix
     ];
 
     # Workstation-specific packages
