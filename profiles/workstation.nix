@@ -1,7 +1,16 @@
 # Workstation profile - development machines with full LSP, GUI tools, etc.
 # Extends base profile with dev packages and full neovim
-{ pkgs, pkgs-unstable, username, ... }: {
-  imports = [ ./base.nix ../modules/shared/fonts.nix ];
+{
+  pkgs,
+  pkgs-unstable,
+  username,
+  ...
+}:
+{
+  imports = [
+    ./base.nix
+    ../modules/shared/fonts.nix
+  ];
 
   # Dev tools for workstations
   environment.systemPackages = with pkgs; [
@@ -15,6 +24,9 @@
     age
     sops
     file
+    nodejs
+    awscli2
+    asdf
   ];
 
   # Extend home-manager config for workstations
@@ -31,7 +43,9 @@
     # OpenCode AI assistant
     programs.opencode = {
       enable = true;
-      settings = { plugin = [ "opencode-gemini-auth@latest" ]; };
+      settings = {
+        plugin = [ "opencode-gemini-auth@latest" ];
+      };
     };
   };
 }

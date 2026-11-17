@@ -2,8 +2,8 @@
   description = "Kacper's Nix configuration for macOS and NixOS";
 
   inputs = {
-    # Darwin (macOS) packages - stable
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-25.11-darwin";
+    # Darwin (macOS) packages - rolling (unstable)
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     # NixOS packages - stable (for future Linux machines)
     nixpkgs-nixos.url = "github:NixOS/nixpkgs/nixos-25.05";
@@ -11,12 +11,12 @@
     # Unstable packages (for cutting-edge tools like atuin)
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
-    # nix-darwin for macOS system configuration
-    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-25.11";
+    # nix-darwin for macOS system configuration (master tracks nixpkgs-unstable)
+    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Home-manager for user environment
-    home-manager.url = "github:nix-community/home-manager/release-25.11";
+    # Home-manager for user environment (master tracks nixpkgs-unstable)
+    home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # Homebrew integration for macOS casks

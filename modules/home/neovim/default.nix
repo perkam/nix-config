@@ -14,7 +14,7 @@
       # LSP servers
       lua-language-server # Lua
       nixd # Nix
-      nodePackages.typescript-language-server # JavaScript/TypeScript
+      typescript-language-server # JavaScript/TypeScript
       pyright # Python
       bash-language-server # Bash
       terraform-ls # Terraform
@@ -31,7 +31,7 @@
       gofumpt # Go formatter
       gotools # Go tools (goimports)
       csharpier # C# formatter
-      nixfmt-classic # Nix formatter
+      nixfmt # Nix formatter (official RFC 166 style)
 
       # Tools needed by plugins
       ripgrep
