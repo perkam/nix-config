@@ -9,6 +9,11 @@
     viAlias = true;
     vimAlias = true;
 
+    # No Ruby/Python remote plugins in use (Lua config) — adopt the new
+    # home-manager defaults explicitly to silence the stateVersion warning.
+    withRuby = false;
+    withPython3 = false;
+
     # Minimal tools - just what's needed for basic editing
     extraPackages = with pkgs; [
       ripgrep

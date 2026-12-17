@@ -16,14 +16,14 @@
     shellAliases = {
       find = "fd";
       cat = "smart_cat";
-      nix-config =
-        "cwd=$(pwd) && cd ~/projects/nix-config/ && nvim && cd \${cwd}";
+      nix-config = "cwd=$(pwd) && cd ~/projects/nix-config/ && nvim && cd \${cwd}";
       cd = "z";
     };
 
     initContent = ''
       export LANG="en_US.UTF-8"
       export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
+      export PATH="''${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 
       ask() {
         claude -c -p "$*" | glow

@@ -26,7 +26,11 @@
     file
     nodejs
     awscli2
-    asdf
+    asdf-vm # NOT `asdf` — that is the Common Lisp build library
+    docker-client
+    colima
+    gnupg
+    pi-coding-agent
   ];
 
   # Extend home-manager config for workstations
