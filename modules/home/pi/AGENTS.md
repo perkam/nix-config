@@ -29,3 +29,11 @@ and ask rather than falling back to an imperative installation.
 Manage Pi's persistent instructions, extensions, and settings through the Nix
 repository and Home Manager. Do not edit Nix-generated destinations directly.
 Never expose or commit Pi credentials or session data.
+
+## Agent commit attribution
+
+Mark every agent-created commit in any repository with author name `bułka`,
+preserving the configured author email and committer identity. Use
+`git -c author.name='bułka' commit ...` rather than changing persistent Git
+identity settings. Do not rewrite existing commits unless explicitly requested.
+This attribution rule does not grant permission to commit or push.

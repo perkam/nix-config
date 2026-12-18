@@ -35,6 +35,10 @@ Read `README.md` and the relevant modules before changing configuration.
 
 ## Commits
 
+- Mark every agent-created commit with author name `bułka`, preserving the
+  configured author email and committer identity. Use a per-command override:
+  `git -c author.name='bułka' commit ...`. Do not change global/repository Git
+  identity settings or rewrite existing commits unless explicitly requested.
 - Prepare package additions and their directly required configuration as a
   dedicated, focused commit, separate from unrelated changes.
 - Follow existing subject conventions, such as `package: add <tool>` or
