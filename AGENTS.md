@@ -14,7 +14,9 @@ Read `README.md` and the relevant modules before changing configuration.
 - Homebrew GUI applications may be declared in `modules/darwin/homebrew.nix`;
   do not run Homebrew directly. Existing declarative Homebrew use is intentional.
 - Manage persistent user configuration with Home Manager. Pi configuration belongs
-  in `modules/home/pi/`, imported by `profiles/workstation.nix`.
+  in `modules/home/pi/`, imported by `profiles/workstation.nix`. Extension source
+  and tests live in `/Users/kacper/projects/pi-harness`; declare their deployment
+  here rather than copying the extension code into this repository.
 - Ask before using temporary package environments or downloading model weights or
   other large external artifacts. Never use these to bypass declarative management.
 - Never run `rebuild`, `darwin-rebuild switch`, `nixos-rebuild switch`, or another

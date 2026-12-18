@@ -26,8 +26,11 @@ project's own documented workflow; ask before installation if it is unclear.
 If the Nix repository cannot be read, or the correct workflow is unknown, stop
 and ask rather than falling back to an imperative installation.
 
-Manage Pi's persistent instructions, extensions, and settings through the Nix
-repository and Home Manager. Do not edit Nix-generated destinations directly.
+Manage Pi's persistent instructions, extension deployment, and settings through
+the Nix repository and Home Manager. Extension source and tests live separately
+in `@PI_HARNESS_DIR@`; read its `AGENTS.md` and edit code there. The deployed
+extension is linked to that checkout, so code edits need Pi `/reload`, not a
+system rebuild. Do not edit Nix-generated settings or instructions directly.
 Never expose or commit Pi credentials or session data.
 
 ## Agent commit attribution
