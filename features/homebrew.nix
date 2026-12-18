@@ -54,7 +54,8 @@
       ];
 
       onActivation.cleanup = "zap";
-      onActivation.autoUpdate = true;
+      # Keep routine rebuilds independent of Homebrew update checks.
+      onActivation.autoUpdate = false;
       onActivation.upgrade = false; # re-enable once aerospace fixes their 0.21.1-Beta cask (requires Ventura only)
     };
   };

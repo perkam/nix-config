@@ -50,6 +50,10 @@
       '';
 
       neovimIcon = ./neovim.icns;
+      # Bump the recipe version if the compilation/installation procedure changes.
+      appInputs = builtins.hashString "sha256" (
+        "${openInNeovimScript}:${builtins.hashFile "sha256" neovimIcon}:recipe-v1"
+      );
     in
     {
       # Activation script to build and install the app
@@ -57,15 +61,27 @@
       # that aren't available in the Nix sandbox
       home.activation.installOpenInNeovim = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         if [[ -z "''${DRY_RUN:-}" ]]; then
-          mkdir -p "$HOME/Applications"
-          # Don't remove the working app if Ghostty's AppleScript API is unavailable.
-          tmp=$(mktemp -d "$HOME/Applications/.nvim.XXXXXXXX")
-          /usr/bin/osacompile -o "$tmp/Neovim.app" "${openInNeovimScript}"
-          cp "${neovimIcon}" "$tmp/Neovim.app/Contents/Resources/applet.icns"
-          rm -rf "$HOME/Applications/Neovim.app" "$HOME/Applications/OpenInNeovim.app"
-          mv "$tmp/Neovim.app" "$HOME/Applications/Neovim.app"
-          rmdir "$tmp"
-          touch "$HOME/Applications/Neovim.app"
+          APP_PATH="$HOME/Applications/Neovim.app"
+          STAMP_PATH="$APP_PATH/Contents/Resources/.nix-inputs"
+          if [ -x "$APP_PATH/Contents/MacOS/applet" ] \
+            && [ -f "$APP_PATH/Contents/Info.plist" ] \
+            && [ -f "$APP_PATH/Contents/Resources/Scripts/main.scpt" ] \
+            && [ -f "$APP_PATH/Contents/Resources/applet.icns" ] \
+            && printf '%s\n' '${appInputs}' | cmp -s - "$STAMP_PATH"; then
+            echo "Neovim.app is up to date; skipping compilation"
+          else
+            mkdir -p "$HOME/Applications"
+            # Don't remove the working app if Ghostty's AppleScript API is unavailable.
+            tmp=$(mktemp -d "$HOME/Applications/.nvim.XXXXXXXX")
+            /usr/bin/osacompile -o "$tmp/Neovim.app" "${openInNeovimScript}"
+            cp "${neovimIcon}" "$tmp/Neovim.app/Contents/Resources/applet.icns"
+            rm -rf "$HOME/Applications/Neovim.app" "$HOME/Applications/OpenInNeovim.app"
+            mv "$tmp/Neovim.app" "$HOME/Applications/Neovim.app"
+            rmdir "$tmp"
+            touch "$HOME/Applications/Neovim.app"
+            # Record inputs only after successful installation.
+            printf '%s\n' '${appInputs}' > "$STAMP_PATH"
+          fi
         fi
       '';
     };
