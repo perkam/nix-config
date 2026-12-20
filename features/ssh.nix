@@ -33,9 +33,9 @@
             UseKeychain = "yes";
           };
 
-          "github.com" = gitHost "github.com" "github_corgodev";
+          github-corgodev = gitHost "github.com" "github_corgodev";
           github-perkam = gitHost "github.com" "github_perkam";
-          "gitea.homelab.corgo.dev" = gitHost "gitea.homelab.corgo.dev" "gitea" // {
+          gitea = gitHost "gitea.homelab.corgo.dev" "gitea" // {
             Port = 30022;
           };
           pi = {
