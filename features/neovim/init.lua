@@ -110,6 +110,19 @@ require('lazy').setup({
     },
   },
 
+  -- Ask Pi about Neovim using the current buffer or visual selection.
+  {
+    'pablopunk/pi.nvim',
+    main = 'pi',
+    opts = {
+      append_system_prompt = 'When asked about Neovim, give concise steps and relevant :help tags. Explain rather than editing files unless explicitly asked.',
+    },
+    keys = {
+      { '<leader>ai', '<cmd>PiAsk<cr>', desc = 'Ask Pi' },
+      { '<leader>ai', ':PiAskSelection<cr>', mode = 'x', desc = 'Ask Pi about selection' },
+    },
+  },
+
   -- Which-key for keybinding hints
   {
     'folke/which-key.nvim',
