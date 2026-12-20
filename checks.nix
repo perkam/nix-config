@@ -38,6 +38,9 @@ let
       "direnv"
       "neovim"
     ];
+    assert c.programs.pi-harness.enable;
+    assert (c.home.file ? ".pi/agent/extensions/voice") == isMac;
+    assert (c.home.file ? ".pi/agent/voice.json") == isMac;
     assert c.programs.git.settings.user.name == "Kacper Kaminski";
     assert c.programs.atuin.settings.daemon.autostart;
     assert c.programs.ssh.settings."*".data.AddKeysToAgent == "8h";
@@ -54,8 +57,14 @@ let
     c:
     let
       user = c.home-manager.users.kacper;
+      voice = builtins.fromJSON (
+        builtins.unsafeDiscardStringContext user.home.file.".pi/agent/voice.json".text
+      );
     in
     assert checkHome user true;
+    assert lib.hasSuffix "/bin/sox" voice.soxBin;
+    assert lib.hasSuffix "/bin/whisper-cli" voice.whisperBin;
+    assert voice.modelPath != "";
     assert user.programs.ssh.settings."*".data.UseKeychain == "yes";
     assert user.home.file ? ".aerospace.toml";
     assert lib.hasInfix "Catppuccin" user.home.file.".config/ghostty/config".text;

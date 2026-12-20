@@ -35,6 +35,7 @@ in
             ];
             home.homeDirectory = "/Users/kacper";
             home.stateVersion = "25.05";
+            programs.pi-harness.extensions.voice.enable = true;
             programs.zsh.shellAliases.rebuild = ''sudo darwin-rebuild switch --flake "$NIX_CONFIG_DIR_PATH"'';
           };
         };

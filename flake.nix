@@ -13,6 +13,7 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     claude-code-nix.url = "github:sadjow/claude-code-nix";
+    pi-harness.url = "github:perkam/pi-harness";
     agenix.url = "github:ryantm/agenix";
     agenix.inputs.nixpkgs.follows = "nixpkgs";
   };

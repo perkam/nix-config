@@ -43,6 +43,12 @@ nix eval --json .#homeConfigurations.homelab.config.home.packages --apply 'map (
 nix eval --json .#darwinConfigurations.kacpers-MacBook-Pro.config.home-manager.users.kacper.home.packages --apply 'map (p: p.name)'
 ```
 
+## Pi extensions
+
+`features/pi.nix` imports `pi-harness` for the `ai` capability. The harness owns Pi, extension source, dependencies and generated settings. `hosts/macbook-pro.nix` opts into local voice input. Homelab has no voice or audio dependencies. The Mac's first voice-enabled build can fetch the pinned ~142 MiB multilingual Whisper model; review and approve that download before building.
+
+Update with `nix flake update pi-harness`, review the lock change and rebuild. For live editing on a trusted machine, clone the harness to `~/projects/pi-harness`, set `programs.pi-harness.development = true;` in its Home Manager configuration and rebuild once. Use `/reload` for subsequent TypeScript edits, and `/voice status` to check the local setup. Pinned mode needs no checkout. Neither mode forwards audio over SSH.
+
 ## Validate before switching
 
 Install Nix with `nix-command` and `flakes` enabled. Run from `~/projects/nix-config` (or set the Home Manager `flakeDir` option to your checkout for shell shortcuts).

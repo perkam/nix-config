@@ -228,6 +228,21 @@
         "type": "github"
       }
     },
+    "pi-harness": {
+      "locked": {
+        "lastModified": 1797772360,
+        "narHash": "sha256-KTxxRb23IHNJ1npCE1gwyr2mdBTvsJLj1b6eSNR581M=",
+        "owner": "perkam",
+        "repo": "pi-harness",
+        "rev": "40c4b51d07d4a9f44bf98e383b804f0a7412e26b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "perkam",
+        "repo": "pi-harness",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agenix": "agenix",
@@ -237,7 +252,8 @@
         "import-tree": "import-tree",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "pi-harness": "pi-harness"
       }
     },
     "systems": {
