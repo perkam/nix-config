@@ -1,202 +1,84 @@
-# Nix Configuration
+# Personal Nix configuration
 
-Personal Nix configuration for macOS and NixOS machines.
+| Target | Integration | Source |
+| --- | --- | --- |
+| `homelab` | Standalone Home Manager on x86-64 Debian | `hosts/homelab.nix` |
+| `kacpers-MacBook-Pro` | nix-darwin with integrated Home Manager on Apple Silicon | `hosts/macbook-pro.nix` |
 
-## Setup
+## Where changes go
 
-### Prerequisites
+`flake.nix` uses [flake-parts](https://flake.parts/) and [import-tree](https://github.com/denful/import-tree) to discover top-level modules in three directories. **Add new files to Git** or the flake won't see them. Discovery registers contributions; it doesn't enable every feature on every machine.
 
-1. **Install Nix** (with flakes enabled):
-   ```bash
-   curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
-   ```
+- **`features/`** — one concern per file or folder. Files contribute to `flake.modules.homeManager.<capability>` or `flake.modules.darwin.<capability>`. Several files can contribute to one capability; one feature can target several capabilities or configuration systems. For example `git.nix` contributes Git to `base` and LazyGit and GitHub CLI to `development`. `ghostty.nix` contributes both a Homebrew cask and user configuration.
+- **`users/`** — identity and personal settings, e.g. Git author and Atuin server. Never store private keys or tokens here.
+- **`hosts/`** — select the user and named capabilities, set state versions, and define integration-specific settings. A new host does not need a flake entry. Keep state versions unchanged during routine updates.
 
-2. **Clone this repository**:
-   ```bash
-   git clone https://github.com/yourusername/nix-config.git ~/projects/nix-config
-   cd ~/projects/nix-config
-   ```
+Both machines select `kacper`, `base`, `development`, `infrastructure` and `ai`. The Mac also selects `desktop`, `macDesktop` and nix-darwin's separate `desktop` module. Debian continues to manage system services. No NixOS machine is currently configured.
 
-### First-time Installation
+| Change | Edit |
+| --- | --- |
+| Small everyday CLI tool | `features/shell/utilities.nix` |
+| Git, SSH, editor | `features/git.nix`, `features/ssh.nix`, `features/neovim/` |
+| Kubernetes or Docker clients | `features/kubernetes.nix`, `features/docker.nix` |
+| New feature with its own settings | Add `features/<name>.nix` and contribute to an existing capability |
+| Mac app without additional settings | `features/homebrew.nix` |
+| Project-specific compiler or runtime | The project's own development shell, not a shared capability |
 
-**macOS:**
-```bash
-nix run nix-darwin -- switch --flake .#macbook-pro
-```
-
-**NixOS:**
-```bash
-sudo nixos-rebuild switch --flake .#hostname
-```
-
-### Rebuilding After Changes
-
-```bash
-rebuild  # alias available after first install
-```
-
-## Quick Start
-
-### Adding Packages
-
-| Package Type | File to Edit | Example |
-|-------------|--------------|---------|
-| CLI tool (all machines) | `profiles/base.nix` | `environment.systemPackages = [ pkgs.htop ];` |
-| CLI tool (workstations only) | `profiles/workstation.nix` | `environment.systemPackages = [ pkgs.lazygit ];` |
-| CLI tool (servers only) | `profiles/server.nix` | `environment.systemPackages = [ pkgs.tmux ];` |
-| macOS GUI app (Homebrew) | `modules/darwin/homebrew.nix` | `casks = [ "discord" ];` |
-| Machine-specific package | `hosts/darwin/<machine>/default.nix` | Add to imports or packages |
-
-### Adding Shell Aliases
-
-| Alias Type | File to Edit |
-|-----------|--------------|
-| Cross-platform | `modules/home/shell/default.nix` |
-| macOS only | `modules/home/shell/darwin.nix` |
-| NixOS only | `modules/home/shell/nixos.nix` |
+For example, to add tmux to development environments:
 
 ```nix
-# Example: modules/home/shell/default.nix
-programs.zsh.shellAliases = {
-  ll = "ls -la";
-  gs = "git status";
-};
+# features/tmux.nix
+{
+  flake.modules.homeManager.development.programs.tmux = {
+    enable = true;
+    mouse = true;
+  };
+}
 ```
 
-### Changing System Settings
+Find contributions with `rg 'development' features/`. Inspect the actual package list with:
 
-**macOS preferences** (dock, keyboard, trackpad, etc.):
-```nix
-# modules/darwin/system.nix
-system.defaults.dock.autohide = true;
-system.defaults.NSGlobalDomain.KeyRepeat = 2;
+```sh
+nix eval --json .#homeConfigurations.homelab.config.home.packages --apply 'map (p: p.name)'
+nix eval --json .#darwinConfigurations.kacpers-MacBook-Pro.config.home-manager.users.kacper.home.packages --apply 'map (p: p.name)'
 ```
 
-### Configuring Programs
+## Validate before switching
 
-**Git:**
-```nix
-# modules/home/git.nix - settings apply to all machines
+Install Nix with `nix-command` and `flakes` enabled. Run from `~/projects/nix-config` (or set the Home Manager `flakeDir` option to your checkout for shell shortcuts).
+
+```sh
+nix flake check --all-systems --no-build  # evaluate both hosts and assertions
+nix flake check -L                       # build checks for the current platform
 ```
 
-**Neovim:**
-```nix
-# modules/home/neovim/init.lua - Lua configuration
-# modules/home/neovim/default.nix - Nix packages (LSPs, formatters)
+`checks.nix` also checks baseline vs development, generated shell and SSH configuration and CLI startup on Linux. Nix may warn about the nonstandard `modules` output; this is the flake-parts registry. Cross-platform evaluation is not a native build or an activation test.
+
+### Debian
+
+```sh
+nix build --no-update-lock-file .#homeConfigurations.homelab.activationPackage
+DRY_RUN=1 ./result/activate
+# Only after reviewing conflicts and backing up any existing config:
+HOME_MANAGER_BACKUP_EXT=pre-hm ./result/activate
 ```
 
-**Shell (zsh):**
-```nix
-# modules/home/shell/default.nix
-programs.zsh.initContent = ''
-  # Custom shell functions here
-'';
+Use a fresh backup extension if that suffix is already taken. Keep a second SSH session open. Review `~/.gitconfig` separately: it can override managed Git settings. SSH client identities use `~/.ssh/id_ed25519_{github_corgodev,github_perkam,gitea}` on each host. Generate unique keys locally. The SSH agent lifetime for keys added by SSH is eight hours.
+
+The Nix profile may take precedence over manual Pi, Docker and Snap installations. Compare `which -a pi docker kubectl k9s` in a fresh shell. Pi is pinned by nixpkgs, not the native updater. Use `microk8s kubectl` for the older local cluster if the packaged client is outside the supported one-minor-version skew.
+
+### MacBook
+
+On the Mac, run the native checks above, then build before switching:
+
+```sh
+nix build .#darwinConfigurations.kacpers-MacBook-Pro.system
+# After reviewing Homebrew changes and backing up existing dotfiles:
+sudo darwin-rebuild switch --flake .#kacpers-MacBook-Pro
 ```
 
-### Pinning Package Versions
+Homebrew cleanup is `zap`: review installed casks before switching. Test the Keychain, login items, Ghostty/Neovim app and permissions on macOS. Neovim downloads plugins and parsers on first use.
 
-```nix
-# overlays/default.nix
-[
-  (final: prev: {
-    # Use unstable version
-    foo = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.foo;
+### Everyday commands
 
-    # Pin specific version
-    bar = prev.bar.overrideAttrs (old: {
-      version = "1.2.3";
-      src = prev.fetchFromGitHub { /* ... */ };
-    });
-  })
-]
-```
-
-### Adding a New Machine
-
-1. Create host config:
-   ```bash
-   mkdir -p hosts/darwin/new-machine  # or hosts/nixos/new-machine
-   ```
-
-2. Create `hosts/darwin/new-machine/default.nix`:
-   ```nix
-   { username, ... }:
-   {
-     imports = [
-       ../../../modules/darwin/system.nix
-       ../../../modules/darwin/homebrew.nix
-     ];
-
-     nixpkgs.config.allowUnfree = true;
-     nix.settings.experimental-features = [ "nix-command" "flakes" ];
-     nixpkgs.hostPlatform = "aarch64-darwin";
-     system.stateVersion = 6;
-     system.primaryUser = username;
-
-     users.users.${username}.home = "/Users/${username}";
-     home-manager.users.${username}.home.homeDirectory = "/Users/${username}";
-   }
-   ```
-
-3. Add to `flake.nix`:
-   ```nix
-   darwinConfigurations = {
-     # Key must match actual hostname for `darwin-rebuild switch --flake .` to work
-     "Your-MacBook-Pro" = lib.mkDarwinHost {
-       hostname = "Your-MacBook-Pro";  # Actual machine hostname
-       hostDir = "new-machine";        # Directory name in hosts/darwin/ (optional, defaults to hostname)
-       username = "youruser";
-       email = "you@example.com";
-       profile = "workstation";  # or "server"
-     };
-   };
-   ```
-
-4. Build:
-   ```bash
-   darwin-rebuild switch --flake .  # Uses hostname automatically
-   # or explicitly:
-   darwin-rebuild switch --flake .#Your-MacBook-Pro
-   ```
-
-## Directory Structure
-
-```
-nix-config/
-├── flake.nix                 # Entry point, machine definitions
-├── lib/default.nix           # Helper functions (mkDarwinHost, mkNixosHost)
-│
-├── hosts/                    # Machine-specific configs
-│   ├── darwin/
-│   │   └── macbook-pro/
-│   └── nixos/
-│
-├── profiles/                 # Role-based configurations
-│   ├── base.nix              # All machines
-│   ├── workstation.nix       # Dev machines (extends base)
-│   └── server.nix            # Servers (extends base)
-│
-├── modules/
-│   ├── darwin/               # macOS-only modules
-│   │   ├── system.nix        # System preferences
-│   │   ├── homebrew.nix      # Casks
-│   │   └── apps/             # Custom macOS apps
-│   ├── nixos/                # NixOS-only modules
-│   └── home/                 # Cross-platform home-manager
-│       ├── shell/            # Zsh configuration
-│       ├── git.nix
-│       ├── tools.nix         # direnv, zoxide, atuin
-│       └── neovim/
-│
-├── overlays/default.nix      # Package overrides
-└── secrets/                  # agenix secrets (future)
-```
-
-## Useful Commands
-
-```bash
-rebuild                        # Rebuild and switch to new config
-update                         # Update flake inputs (nixpkgs, etc.)
-nix flake check                # Validate flake without building
-nix repl --file flake.nix      # Explore flake in REPL
-```
+`nix-config` opens the checkout, `update` updates the shared lockfile without activation, and `rebuild` switches the current host. Review lockfile changes and run checks before rebuilding.

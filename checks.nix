@@ -1,0 +1,115 @@
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
+let
+  linux = inputs.nixpkgs.legacyPackages.x86_64-linux;
+  hm = config.flake.modules.homeManager;
+  homelab = config.flake.homeConfigurations.homelab;
+  mac = config.flake.darwinConfigurations.kacpers-MacBook-Pro;
+  baseline = inputs.home-manager.lib.homeManagerConfiguration {
+    pkgs = linux;
+    modules = [
+      hm.base
+      hm.kacper
+      {
+        home.homeDirectory = "/home/kacper";
+        home.stateVersion = "26.05";
+      }
+    ];
+  };
+
+  # Force option checks on both platforms even when only Linux can build locally.
+  checkHome =
+    c: isMac:
+    let
+      enabled = names: lib.all (name: c.programs.${name}.enable) names;
+    in
+    assert enabled [
+      "git"
+      "delta"
+      "zsh"
+      "ssh"
+      "starship"
+      "atuin"
+      "zoxide"
+      "direnv"
+      "neovim"
+    ];
+    assert c.programs.git.settings.user.name == "Kacper Kaminski";
+    assert c.programs.atuin.settings.daemon.autostart;
+    assert c.programs.ssh.settings."*".data.AddKeysToAgent == "8h";
+    assert c.services.ssh-agent.enable == (!isMac);
+    assert c.programs.yazi.enable == isMac;
+    assert c.programs.opencode.enable == isMac;
+    assert (c.home.activation ? installOpenInNeovim) == isMac;
+    assert lib.hasInfix (
+      if isMac then "darwin-rebuild" else "home-manager switch"
+    ) c.programs.zsh.shellAliases.rebuild;
+    true;
+
+  checkMac =
+    c:
+    let
+      user = c.home-manager.users.kacper;
+    in
+    assert checkHome user true;
+    assert user.programs.ssh.settings."*".data.UseKeychain == "yes";
+    assert user.home.file ? ".aerospace.toml";
+    assert lib.hasInfix "Catppuccin" user.home.file.".config/ghostty/config".text;
+    assert (builtins.fromJSON user.home.file.".config/karabiner/karabiner.json".text).profiles != [ ];
+    assert c.nix-homebrew.user == "kacper" && c.homebrew.enable;
+    assert lib.hasInfix "aerospace" c.homebrew.extraConfig;
+    assert c.system.defaults.dock.autohide;
+    assert c.launchd.agents ? obsidian && c.launchd.agents ? spotify;
+    assert c.fonts.packages != [ ];
+    true;
+in
+{
+  flake.checks = {
+    aarch64-darwin.macbook =
+      assert checkMac mac.config;
+      mac.system;
+    aarch64-darwin.mac-tools = mac.pkgs.runCommand "macbook-tools" { } ''
+      bin=${mac.config.home-manager.users.kacper.home.path}/bin
+      for tool in pi claude opencode docker colima kubectl node asdf ncat yazi scrcpy magick; do
+        test -x "$bin/$tool" || { echo "Missing $tool"; exit 1; }
+      done
+      touch "$out"
+    '';
+    x86_64-linux = {
+      homelab =
+        assert checkHome homelab.config false;
+        homelab.activationPackage;
+      # Evaluate a non-development environment without building another closure.
+      baseline =
+        assert !baseline.config.programs.neovim.enable;
+        assert !baseline.config.programs.direnv.enable;
+        assert lib.elem linux.vim baseline.config.home.packages;
+        assert builtins.isString baseline.activationPackage.drvPath;
+        linux.runCommand "baseline-evaluated" { } "touch $out";
+      smoke = linux.runCommand "homelab-tools" { } ''
+        export HOME="$TMPDIR/home"
+        mkdir -p "$HOME"
+        generation=${homelab.activationPackage}
+        export PATH="$generation/home-path/bin:$PATH"
+        for tool in jq fd rg bat glow file gh lazygit uv just age sops gpg aws docker k9s kubectl pi claude nvim git delta zsh atuin starship zoxide direnv; do
+          test -x "$generation/home-path/bin/$tool" || { echo "Missing $tool"; exit 1; }
+        done
+        zsh -n "$generation/home-files/.zshrc"
+        ${linux.openssh}/bin/ssh -G -T -F "$generation/home-files/.ssh/config" github-perkam > ssh-settings
+        grep -q 'id_ed25519_github_perkam' ssh-settings
+        grep -q 'addkeystoagent 28800' ssh-settings
+        pi --version
+        claude --version
+        docker --version
+        kubectl version --client
+        echo 'assert(loadfile("${./features/neovim/init.lua}")); assert(loadfile("${./features/neovim/lua/godot.lua}"))' > check.lua
+        nvim --headless -u NONE -i NONE -l check.lua
+        touch "$out"
+      '';
+    };
+  };
+}
