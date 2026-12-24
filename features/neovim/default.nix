@@ -49,6 +49,7 @@
         nixfmt # Nix formatter (official RFC 166 style)
 
         # Tools needed by plugins
+        stdenv.cc # C compiler for Tree-sitter parser builds
         ripgrep
         fd
         tree-sitter
