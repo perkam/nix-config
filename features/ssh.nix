@@ -44,6 +44,7 @@
           };
           homelab = {
             HostName = "192.168.0.134";
+            User = "kacper";
           };
           mac-homelab = {
             User = "mac-homelab";
