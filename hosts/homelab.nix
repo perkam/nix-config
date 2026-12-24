@@ -1,6 +1,7 @@
 { config, inputs, ... }:
 let
   hm = config.flake.modules.homeManager;
+  nixBin = "/nix/var/nix/profiles/default/bin";
 in
 {
   flake.homeConfigurations.homelab = inputs.home-manager.lib.homeManagerConfiguration {
@@ -11,7 +12,7 @@ in
       hm.development
       hm.infrastructure
       hm.ai
-      {
+      ({ config, lib, ... }: {
         home.homeDirectory = "/home/kacper";
         home.stateVersion = "26.05";
         # TODO: Remove Snap dependency after migrating away from MicroK8s.
@@ -19,7 +20,27 @@ in
         programs.home-manager.enable = true;
         programs.zsh.dotDir = "/home/kacper";
         programs.zsh.shellAliases.rebuild = ''home-manager switch --flake "$NIX_CONFIG_DIR_PATH#homelab"'';
-      }
+
+        systemd.user.services.nix-store-cleanup = {
+          Unit.Description = "Expire old Home Manager generations and collect the Nix store";
+          Service = {
+            Type = "oneshot";
+            Environment = "PATH=${nixBin}:/usr/bin:/bin";
+            ExecStart = [
+              ''${lib.getExe config.programs.home-manager.package} expire-generations "14 days ago"''
+              "${nixBin}/nix-store --gc"
+            ];
+          };
+        };
+        systemd.user.timers.nix-store-cleanup = {
+          Unit.Description = "Clean the Nix store weekly";
+          Timer = {
+            OnCalendar = "weekly";
+            Persistent = true;
+          };
+          Install.WantedBy = [ "timers.target" ];
+        };
+      })
     ];
   };
 }

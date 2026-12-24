@@ -76,6 +76,24 @@ Use a fresh backup extension if that suffix is already taken. Keep a second SSH 
 
 The Nix profile may take precedence over manual Pi, Docker and Snap installations. Compare `which -a pi docker kubectl k9s` in a fresh shell. Pi is pinned by nixpkgs, not the native updater. Use `microk8s kubectl` for the older local cluster if the packaged client is outside the supported one-minor-version skew.
 
+#### Nix store cleanup on Debian
+
+`hosts/homelab.nix` enables a weekly user timer after a Home Manager switch. It removes Home Manager rollback generations older than 14 days (except the active one), then garbage-collects unreferenced store paths. To keep the timer running without an SSH session, enable lingering for your user:
+
+```sh
+sudo loginctl enable-linger "$USER"
+systemctl --user list-timers nix-store-cleanup.timer
+```
+
+Home Manager does not manage the system daemon. Install the separate daemon settings from the repo root:
+
+```sh
+sudo install -m 0644 hosts/homelab/nix-storage.conf /etc/nix/nix-storage.conf
+sudoedit /etc/nix/nix.conf
+```
+
+Add `include /etc/nix/nix-storage.conf` at the end of `nix.conf`, keeping existing settings. Then run `sudo systemctl restart nix-daemon.service`. The settings enable deduplication and trigger build-time GC below 10 GiB of free space, aiming for 20 GiB; they do not cap the size of the store.
+
 ### MacBook
 
 On the Mac, run the native checks above, then build before switching:
