@@ -22,6 +22,19 @@ in
           enable = true;
           # Keep the existing default prefix (Ctrl+b).
           shortcut = "b";
+          mouse = true;
+          historyLimit = 20000;
+          extraConfig = ''
+            # Forward modified keys (such as Shift+Enter) to Pi.
+            set -s extended-keys on
+            set -s extended-keys-format csi-u
+
+            # Send tmux copies to the local terminal without accepting clipboard writes from panes.
+            set -s set-clipboard external
+
+            bind-key '"' split-window -v -c '#{pane_current_path}'
+            bind-key '%' split-window -h -c '#{pane_current_path}'
+          '';
           plugins = [
             {
               plugin = pkgs.tmuxPlugins.tmux-which-key;
