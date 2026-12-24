@@ -12,12 +12,18 @@ in
       hm.development
       hm.infrastructure
       hm.ai
-      ({ config, lib, ... }: {
+      ({ config, lib, pkgs, ... }: {
         home.homeDirectory = "/home/kacper";
         home.stateVersion = "26.05";
         # TODO: Remove Snap dependency after migrating away from MicroK8s.
         home.sessionPath = [ "/snap/bin" ];
         programs.home-manager.enable = true;
+        programs.tmux = {
+          enable = true;
+          # Keep the existing default prefix (Ctrl+b).
+          shortcut = "b";
+          plugins = [ pkgs.tmuxPlugins.tmux-which-key ];
+        };
         programs.zsh.dotDir = "/home/kacper";
         programs.zsh.shellAliases.rebuild = ''home-manager switch --flake "$NIX_CONFIG_DIR_PATH#homelab"'';
 
