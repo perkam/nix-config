@@ -22,7 +22,13 @@ in
           enable = true;
           # Keep the existing default prefix (Ctrl+b).
           shortcut = "b";
-          plugins = [ pkgs.tmuxPlugins.tmux-which-key ];
+          plugins = [
+            {
+              plugin = pkgs.tmuxPlugins.tmux-which-key;
+              # The plugin generates its menu at startup; the Nix store is read-only.
+              extraConfig = "set -g @tmux-which-key-xdg-enable 1";
+            }
+          ];
         };
         programs.zsh.dotDir = "/home/kacper";
         programs.zsh.shellAliases.rebuild = ''home-manager switch --flake "$NIX_CONFIG_DIR_PATH#homelab"'';
