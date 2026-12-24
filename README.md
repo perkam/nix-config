@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | `homelab` | Standalone Home Manager on x86-64 Debian | `hosts/homelab.nix` |
 | `kacpers-MacBook-Pro` | nix-darwin with integrated Home Manager on Apple Silicon | `hosts/macbook-pro.nix` |
+| `wsl` | NixOS-WSL with integrated Home Manager on x86-64 | `hosts/wsl.nix` |
 
 ## Where changes go
 
@@ -13,7 +14,7 @@
 - **`users/`** — identity and personal settings, e.g. Git author and Atuin server. Never store private keys or tokens here.
 - **`hosts/`** — select the user and named capabilities, set state versions, and define integration-specific settings. A new host does not need a flake entry. Keep state versions unchanged during routine updates.
 
-Both machines select `kacper`, `base`, `development`, `infrastructure` and `ai`. The Mac also selects `desktop`, `macDesktop` and nix-darwin's separate `desktop` module. Debian continues to manage system services. No NixOS machine is currently configured.
+All hosts select `kacper`, `base`, `development`, `infrastructure` and `ai`. The Mac also selects `desktop`, `macDesktop` and nix-darwin's separate `desktop` module. The homelab's underlying OS continues to manage system services. WSL reuses Kacper's personal settings while keeping the installed `nixos` account.
 
 | Change | Edit |
 | --- | --- |
@@ -54,7 +55,7 @@ Update with `nix flake update pi-harness`, review the lock change and rebuild. F
 Install Nix with `nix-command` and `flakes` enabled. Run from `~/projects/nix-config` (or set the Home Manager `flakeDir` option to your checkout for shell shortcuts).
 
 ```sh
-nix flake check --all-systems --no-build  # evaluate both hosts and assertions
+nix flake check --all-systems --no-build  # evaluate hosts and assertions
 nix flake check -L                       # build checks for the current platform
 ```
 
@@ -84,6 +85,10 @@ sudo darwin-rebuild switch --flake .#kacpers-MacBook-Pro
 ```
 
 Homebrew cleanup is `zap`: review installed casks before switching. Test the Keychain, login items, Ghostty/Neovim app and permissions on macOS. Neovim downloads plugins and parsers on first use.
+
+### NixOS-WSL
+
+See [Windows setup](windows/README.md#nixos-wsl-host) for the first build and switch, Windows-drive settings, and rollback.
 
 ### Everyday commands
 

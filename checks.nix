@@ -9,6 +9,7 @@ let
   hm = config.flake.modules.homeManager;
   homelab = config.flake.homeConfigurations.homelab;
   mac = config.flake.darwinConfigurations.kacpers-MacBook-Pro;
+  wsl = config.flake.nixosConfigurations.wsl;
   baseline = inputs.home-manager.lib.homeManagerConfiguration {
     pkgs = linux;
     modules = [
@@ -21,9 +22,9 @@ let
     ];
   };
 
-  # Force option checks on both platforms even when only Linux can build locally.
+  # Force option checks across hosts even when only Linux can build locally.
   checkHome =
-    c: isMac:
+    c: isMac: rebuildCommand:
     let
       enabled = names: lib.all (name: c.programs.${name}.enable) names;
     in
@@ -48,9 +49,7 @@ let
     assert c.programs.yazi.enable == isMac;
     assert c.programs.opencode.enable == isMac;
     assert (c.home.activation ? installOpenInNeovim) == isMac;
-    assert lib.hasInfix (
-      if isMac then "darwin-rebuild" else "home-manager switch"
-    ) c.programs.zsh.shellAliases.rebuild;
+    assert lib.hasInfix rebuildCommand c.programs.zsh.shellAliases.rebuild;
     true;
 
   checkMac =
@@ -61,7 +60,7 @@ let
         builtins.unsafeDiscardStringContext user.home.file.".pi/agent/voice.json".text
       );
     in
-    assert checkHome user true;
+    assert checkHome user true "darwin-rebuild";
     assert lib.hasSuffix "/bin/sox" voice.soxBin;
     assert lib.hasSuffix "/bin/whisper-cli" voice.whisperBin;
     assert voice.modelPath != "";
@@ -90,8 +89,21 @@ in
     '';
     x86_64-linux = {
       homelab =
-        assert checkHome homelab.config false;
+        assert checkHome homelab.config false "home-manager switch";
         homelab.activationPackage;
+      wsl =
+        let
+          c = wsl.config;
+          user = c.home-manager.users.nixos;
+        in
+        assert c.wsl.enable && c.wsl.defaultUser == "nixos";
+        assert !c.wsl.wslConf.automount.enabled && !c.wsl.wslConf.automount.mountFsTab;
+        assert !c.wsl.wslConf.interop.enabled && !c.wsl.wslConf.interop.appendWindowsPath;
+        assert !c.wsl.interop.includePath;
+        assert c.system.stateVersion == "26.11";
+        assert user.home.username == "nixos" && user.home.homeDirectory == "/home/nixos";
+        assert checkHome user false "nixos-rebuild switch";
+        c.system.build.toplevel;
       # Evaluate a non-development environment without building another closure.
       baseline =
         assert !baseline.config.programs.neovim.enable;

@@ -1,5 +1,5 @@
 {
-  description = "Kacper's macOS and standalone Home Manager configurations";
+  description = "Kacper's macOS, NixOS-WSL, and standalone Home Manager configurations";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -11,6 +11,8 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     nix-darwin.url = "github:nix-darwin/nix-darwin/master";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+    nixos-wsl.url = "github:nix-community/NixOS-WSL/2611.7.3";
+    nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     claude-code-nix.url = "github:sadjow/claude-code-nix";
     pi-harness.url = "github:perkam/pi-harness";
