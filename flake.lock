@@ -222,11 +222,11 @@
     },
     "pi-harness": {
       "locked": {
-        "lastModified": 1797792524,
-        "narHash": "sha256-Vix8S+q2Ujhm1r0CebYkTU44CzVbAvWGaJaHe7JXbn0=",
+        "lastModified": 1798109095,
+        "narHash": "sha256-Z73O3Op18/3TAOTai+Osg9kbZ8QdUtb2D2w1ahfVFdg=",
         "owner": "perkam",
         "repo": "pi-harness",
-        "rev": "95bc80fb391341169cfeda40a117f30228b24543",
+        "rev": "2fbb1f6fd2370e60de61c9aff270c242999dfb60",
         "type": "github"
       },
       "original": {

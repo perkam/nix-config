@@ -47,6 +47,7 @@ in
             # Reuse the personal settings without renaming the installed account.
             home.username = lib.mkForce user;
             home.stateVersion = "26.11";
+            programs.pi-harness.extensions.voice.enable = true;
             programs.zsh.shellAliases.rebuild = ''sudo nixos-rebuild switch --flake "$NIX_CONFIG_DIR_PATH#wsl"'';
           };
         };

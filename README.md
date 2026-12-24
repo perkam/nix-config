@@ -46,7 +46,9 @@ nix eval --json .#darwinConfigurations.kacpers-MacBook-Pro.config.home-manager.u
 
 ## Pi extensions
 
-`features/pi.nix` imports `pi-harness` for the `ai` capability. The harness owns Pi, extension source, dependencies and generated settings. `hosts/macbook-pro.nix` opts into local voice input. Homelab has no voice or audio dependencies. The Mac's first voice-enabled build can fetch the pinned ~142 MiB multilingual Whisper model; review and approve that download before building.
+`features/pi.nix` imports `pi-harness` for the `ai` capability. The harness owns Pi, extension source, dependencies and generated settings. The Mac and WSL hosts opt into local voice input; homelab does not. A first voice-enabled build can fetch the pinned ~142 MiB multilingual Whisper model; review and approve that download before building.
+
+On WSL, microphone capture uses WSLg audio. Hold-Space is enabled by default when Pi negotiates the Kitty keyboard protocol, including in recent Windows Terminal versions. Otherwise, run `/voice` to start recording and `/voice` again to stop. Set `programs.pi-harness.extensions.voice.holdToTalk = "off";` to start in manual mode.
 
 Update with `nix flake update pi-harness`, review the lock change and rebuild. For live editing on a trusted machine, clone the harness to `~/projects/pi-harness`, set `programs.pi-harness.development = true;` in its Home Manager configuration and rebuild once. Use `/reload` for subsequent TypeScript edits, and `/voice status` to check the local setup. Pinned mode needs no checkout. Neither mode forwards audio over SSH.
 
