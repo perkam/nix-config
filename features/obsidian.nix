@@ -1,18 +1,19 @@
 {
-  flake.modules.homeManager.obsidian =
+  flake.modules.homeManager.obsidian.programs.obsidian = {
+    enable = true;
+    cli.enable = true;
+  };
+
+  flake.modules.homeManager.obsidianHeadless =
     { lib, pkgs, ... }:
     let
-      # This exception applies only to the package set used for Obsidian.
-      obsidianPkgs = import pkgs.path {
+      # Allow the unfree client without changing the host's default package set.
+      headlessPkgs = import pkgs.path {
         localSystem = pkgs.stdenv.hostPlatform;
-        config.allowUnfreePredicate = pkg: lib.getName pkg == "obsidian";
+        config.allowUnfreePredicate = pkg: lib.getName pkg == "obsidian-headless";
       };
     in
     {
-      programs.obsidian = {
-        enable = true;
-        package = obsidianPkgs.obsidian;
-        cli.enable = true;
-      };
+      home.packages = [ headlessPkgs.obsidian-headless ];
     };
 }

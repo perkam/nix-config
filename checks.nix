@@ -22,6 +22,8 @@ let
     ];
   };
 
+  hasPackage = c: name: lib.any (pkg: lib.getName pkg == name) c.home.packages;
+
   # Force option checks across hosts even when only Linux can build locally.
   checkHome =
     c: isMac: rebuildCommand:
@@ -62,6 +64,7 @@ let
     in
     assert checkHome user true "darwin-rebuild";
     assert user.programs.obsidian.enable && user.programs.obsidian.cli.enable;
+    assert hasPackage user "obsidian" && !hasPackage user "obsidian-headless";
     assert lib.hasSuffix "/bin/sox" voice.soxBin;
     assert lib.hasSuffix "/bin/whisper-cli" voice.whisperBin;
     assert voice.modelPath != "";
@@ -91,7 +94,8 @@ in
     x86_64-linux = {
       homelab =
         assert checkHome homelab.config false "home-manager switch";
-        assert homelab.config.programs.obsidian.enable && homelab.config.programs.obsidian.cli.enable;
+        assert !homelab.config.programs.obsidian.enable;
+        assert hasPackage homelab.config "obsidian-headless" && !hasPackage homelab.config "obsidian";
         homelab.activationPackage;
       wsl =
         let
@@ -118,7 +122,7 @@ in
         mkdir -p "$HOME"
         generation=${homelab.activationPackage}
         export PATH="$generation/home-path/bin:$PATH"
-        for tool in jq fd rg bat glow file gh lazygit uv just age sops gpg aws docker k9s kubectl pi claude nvim git delta zsh atuin starship zoxide direnv; do
+        for tool in jq fd rg bat glow file gh lazygit uv just age sops gpg aws docker k9s kubectl pi claude nvim git delta zsh atuin starship zoxide direnv ob; do
           test -x "$generation/home-path/bin/$tool" || { echo "Missing $tool"; exit 1; }
         done
         zsh -n "$generation/home-files/.zshrc"

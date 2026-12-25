@@ -12,7 +12,7 @@ in
       hm.development
       hm.infrastructure
       hm.ai
-      hm.obsidian
+      hm.obsidianHeadless
       (
         {
           config,
