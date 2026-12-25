@@ -24,7 +24,6 @@
         "bitwarden"
         "slack"
         "spotify"
-        "obsidian"
         "godot-mono"
         "dotnet-sdk" # Required by godot-mono
         "libreoffice"

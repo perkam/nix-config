@@ -32,6 +32,7 @@ in
               hm.ai
               hm.desktop
               hm.macDesktop
+              hm.obsidian
             ];
             home.homeDirectory = "/Users/kacper";
             home.stateVersion = "25.05";

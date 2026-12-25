@@ -47,7 +47,7 @@ let
     assert c.programs.ssh.settings."*".data.AddKeysToAgent == "8h";
     assert c.services.ssh-agent.enable == (!isMac);
     assert c.programs.yazi.enable == isMac;
-    assert c.programs.opencode.enable == isMac;
+    assert !c.programs.opencode.enable;
     assert (c.home.activation ? installOpenInNeovim) == isMac;
     assert lib.hasInfix rebuildCommand c.programs.zsh.shellAliases.rebuild;
     true;
@@ -61,6 +61,7 @@ let
       );
     in
     assert checkHome user true "darwin-rebuild";
+    assert user.programs.obsidian.enable && user.programs.obsidian.cli.enable;
     assert lib.hasSuffix "/bin/sox" voice.soxBin;
     assert lib.hasSuffix "/bin/whisper-cli" voice.whisperBin;
     assert voice.modelPath != "";
@@ -71,7 +72,7 @@ let
     assert c.nix-homebrew.user == "kacper" && c.homebrew.enable;
     assert lib.hasInfix "aerospace" c.homebrew.extraConfig;
     assert c.system.defaults.dock.autohide;
-    assert c.launchd.agents ? obsidian && c.launchd.agents ? spotify;
+    assert c.launchd.agents ? spotify;
     assert c.fonts.packages != [ ];
     true;
 in
@@ -82,7 +83,7 @@ in
       mac.system;
     aarch64-darwin.mac-tools = mac.pkgs.runCommand "macbook-tools" { } ''
       bin=${mac.config.home-manager.users.kacper.home.path}/bin
-      for tool in pi claude opencode docker colima kubectl node asdf ncat yazi scrcpy magick; do
+      for tool in pi claude docker colima kubectl node asdf ncat yazi scrcpy magick; do
         test -x "$bin/$tool" || { echo "Missing $tool"; exit 1; }
       done
       touch "$out"
@@ -90,6 +91,7 @@ in
     x86_64-linux = {
       homelab =
         assert checkHome homelab.config false "home-manager switch";
+        assert homelab.config.programs.obsidian.enable && homelab.config.programs.obsidian.cli.enable;
         homelab.activationPackage;
       wsl =
         let
