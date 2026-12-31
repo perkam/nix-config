@@ -5,6 +5,7 @@
       age
       sops
       gnupg
+      tcpdump
     ];
   };
 }
