@@ -12,6 +12,7 @@ in
       hm.infrastructure
       hm.ai
       hm.tmux
+      hm.koboStream
       {
         home.homeDirectory = "/home/kacper";
         home.stateVersion = "26.05";
