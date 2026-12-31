@@ -68,7 +68,9 @@ let
     assert user.programs.ssh.settings."*".data.UseKeychain == "yes";
     assert user.home.file ? ".aerospace.toml";
     assert lib.hasInfix "Catppuccin" user.home.file.".config/ghostty/config".text;
-    assert (builtins.fromJSON user.home.file.".config/karabiner/karabiner.json".text).profiles != [ ];
+    assert !(user.home.file ? ".config/karabiner/karabiner.json");
+    assert (builtins.fromJSON user.home.file.".config/karabiner/karabiner.json.nix".text).profiles != [ ];
+    assert lib.elem "linkGeneration" user.home.activation.installKarabinerConfig.after;
     assert c.nix-homebrew.user == "kacper" && c.homebrew.enable;
     assert lib.hasInfix "aerospace" c.homebrew.extraConfig;
     assert c.system.defaults.dock.autohide;
