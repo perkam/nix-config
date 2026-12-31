@@ -11,6 +11,7 @@ in
       hm.development
       hm.infrastructure
       hm.ai
+      hm.tmux
       {
         home.homeDirectory = "/home/kacper";
         home.stateVersion = "26.05";
